@@ -1,0 +1,8 @@
+
+.env
+.env.example
+.vscode/
+vscode/
+node_modules/
+dist/
+src/generated/prisma/

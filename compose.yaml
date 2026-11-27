@@ -1,0 +1,56 @@
+services:
+  auth-mysql:
+    image: mysql:8.4
+    container_name: member-auth-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${AUTH_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${AUTH_MYSQL_DATABASE}
+      MYSQL_USER: ${AUTH_MYSQL_USER}
+      MYSQL_PASSWORD: ${AUTH_MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${AUTH_MYSQL_PORT}:3306"
+    volumes:
+      - auth-mysql-data:/var/lib/mysql
+    networks:
+      - member-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  user-mysql:
+    image: mysql:8.4
+    container_name: member-user-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${USER_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${USER_MYSQL_DATABASE}
+      MYSQL_USER: ${USER_MYSQL_USER}
+      MYSQL_PASSWORD: ${USER_MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${USER_MYSQL_PORT}:3306"
+    volumes:
+      - user-mysql-data:/var/lib/mysql
+    networks:
+      - member-network
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  auth-mysql-data:
+  user-mysql-data:
+
+networks:
+  member-network:
+    driver: bridge
