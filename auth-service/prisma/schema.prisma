@@ -16,6 +16,15 @@ enum AccountStatus {
   CLOSED
 }
 
+
+enum SessionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+
+
 model Account {
   id           Int           @id @default(autoincrement())
   email        String        @unique @db.VarChar(191)
@@ -23,6 +32,23 @@ model Account {
   status       AccountStatus @default(ACTIVE)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  session Session[]
 
   @@map("accounts")
+}
+
+
+model Session {
+  id               String        @id @db.VarChar(36)
+  accountId        Int
+  refreshTokenHash String        @db.VarChar(255)
+  status           SessionStatus @default(ACTIVE)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([status])
+  @@map("sessions")
 }
