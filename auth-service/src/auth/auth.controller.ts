@@ -12,29 +12,37 @@ import { AccessTokenGuard } from "./access-token.guard";
 export class AuthController {
     constructor(
         private readonly authService: AuthService
-    ) {}
+    ) { }
     @Post("register")
-    register(@Body() data: RegisterDto){
+    register(@Body() data: RegisterDto) {
         return this.authService.register(data);
     }
     @Post("login")
-    login(@Body() data: LoginDto){
+    login(@Body() data: LoginDto) {
         return this.authService.login(data);
     }
     @Post("refresh")
-    refreshToken(@Headers("Authorization") Authorization: string){
-        const refreshToken=Authorization.split(" ")[1]
-        return this.authService.refreshToken({refreshToken});
+    refreshToken(@Headers("Authorization") Authorization: string) {
+        const refreshToken = Authorization.split(" ")[1]
+        return this.authService.refreshToken({ refreshToken });
     }
-    
+
     @Post("logout")
-    logout(@Headers("Authorization") Authorization: string){
-        const refreshToken=Authorization.split(" ")[1]
-        return this.authService.logout({refreshToken});
+    logout(@Headers("Authorization") Authorization: string) {
+        const refreshToken = Authorization.split(" ")[1]
+        return this.authService.logout({ refreshToken });
     }
     @UseGuards(AccessTokenGuard)
     @Get("me")
-    getMe(@Req() req: any){
-        return this.authService.getMe(req.user.id); 
+    getMe(@Req() req: any) {
+        return this.authService.getMe(req.user.id);
     }
+    @UseGuards(AccessTokenGuard)
+    @Get('me/profile')
+    getMyAccountWithProfile(@Req() request: any) {
+        return this.authService.getMyAccountWithProfile(
+            request.user.id,
+        );
+    }
+    
 }
