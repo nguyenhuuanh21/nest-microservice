@@ -5,9 +5,11 @@ import { JwtModule } from "@nestjs/jwt";
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AccessTokenStrategy } from "./access-token.strategy";
 import { HttpModule } from '@nestjs/axios';
+import { RabbitMqService } from "src/rabbitmq/rabbitmq.service";
+import { RabbitMqModule } from "src/rabbitmq/rabbitmq.module";
 
 @Module({
-  providers: [AuthService, AccessTokenStrategy],
+  providers: [AuthService, AccessTokenStrategy,RabbitMqService],
   controllers: [AuthController],
   imports: [
     HttpModule.registerAsync({
@@ -31,6 +33,7 @@ import { HttpModule } from '@nestjs/axios';
         },
       }),
     }),
+    RabbitMqModule
   ],
 })
 export class AuthModule { }

@@ -17,7 +17,7 @@ export class CreateUserDto {
     email!:string
     @IsString()
     @Length(1, 10)
-    phone!:string
+    phone?:string
     @IsOptional()
     @IsEnum(UserStatus)
     status?:UserStatus

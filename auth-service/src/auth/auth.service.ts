@@ -12,6 +12,8 @@ import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from "@nestjs/config";
 import { RefreshTokenDto } from "./dto/refresh-token.dto";
 import { HttpService } from '@nestjs/axios';
+import { RabbitMqService } from "src/rabbitmq/rabbitmq.service";
+import { ACCOUNT_REGISTERED_EVENT, AccountRegisteredEvent } from "./events/account-registered.event";
 
 @Injectable()
 export class AuthService {
@@ -19,7 +21,8 @@ export class AuthService {
         private readonly prisma: PrismaService,
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
-        private readonly httpService: HttpService
+        private readonly httpService: HttpService,
+        private readonly rabbitmqService: RabbitMqService
     ) { }
     async register(data: RegisterDto): Promise<Pick<Account, "id" | "email" | "createdAt" | "updatedAt">> {
         const isExitsAccount = await this.prisma.account.findUnique({ where: { email: data.email } })
@@ -27,7 +30,10 @@ export class AuthService {
             throw new ConflictException("Email already exists")
         }
         const hashedPassword = await bcrypt.hash(data.password, 10)
-        return await this.prisma.account.create({
+
+        const channel = this.rabbitmqService.getChannel();
+        
+        const account= await this.prisma.account.create({
             data: {
                 email: data.email,
                 passwordHash: hashedPassword,
@@ -40,6 +46,23 @@ export class AuthService {
                 updatedAt: true
             }
         })
+        const event: AccountRegisteredEvent = {
+            eventId: randomUUID(),
+            eventName: ACCOUNT_REGISTERED_EVENT,
+            occurredAt: new Date().toISOString(),
+            data: {
+                accountId: Number(account.id),
+                email: account.email,
+                fullName: data.fullName
+            }
+        }
+        channel.publish(
+            this.rabbitmqService.exchange,
+            ACCOUNT_REGISTERED_EVENT,
+            Buffer.from(JSON.stringify(event), "utf-8"),
+        )
+
+        return account
     }
     async login(data: LoginDto) {
         const account = await this.prisma.account.findUnique(

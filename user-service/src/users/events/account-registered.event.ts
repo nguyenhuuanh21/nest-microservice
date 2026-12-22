@@ -4,7 +4,7 @@ export interface AccountRegisteredEvent {
     eventName: typeof ACCOUNT_REGISTERED_EVENT;
     occurredAt: string;
     data: {
-        accountId: string;
+        accountId: number;
         email: string;
         fullName: string;
     }
